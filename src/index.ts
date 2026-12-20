@@ -13,6 +13,16 @@
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
-		return new Response("Hello World!");
+		const url = new URL(request.url);
+		console.log(url.pathname);
+		let res = {
+			response: "not working"
+		}
+		
+
+		if (url.pathname === "/testing"){
+			res.response = "working"
+		}
+		return new Response(JSON.stringify(res));
 	},
 } satisfies ExportedHandler<Env>;
