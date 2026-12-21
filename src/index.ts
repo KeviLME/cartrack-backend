@@ -15,7 +15,7 @@ export default {
 	async fetch(request, env, ctx): Promise<Response> {
 		const url = new URL(request.url);
 
-		if (url.pathname === "/get_car_data/car_brand") {
+		if (url.pathname === "/get_car_data") {
 			console.log("Fetching car data from NHTSA API...");
 			const car_brand = url.searchParams.get("car_brand");
 			const car_model = url.searchParams.get("car_model");
