@@ -1,5 +1,12 @@
 
-
+type AIChatResult = {
+    response?: string;
+    choices?: Array<{
+        message?: {
+            content?: string;
+        };
+    }>;
+};
 
 type APIProduct = {
     type: string;
@@ -84,9 +91,13 @@ const getAISummery = async (data: APIResultStruct[], env: Env) => {
             ],
             temperature: 0.1,
         }
-    )
-
-    return result;
+    ) as unknown as AIChatResult;
+    
+    return (
+        result.choices?.[0]?.message?.content?.trim() ??
+        result.response?.trim() ??
+        "No summary available."
+    );
 
 }
 
@@ -111,7 +122,7 @@ export async function getCarData(url: URL, env: Env): Promise<Response> {
         const cached = await env.SERVER_CACHE.get(`${car_brand}_${car_model}_${car_year}`);
 
         if (cached) {
-            return Response.json(JSON.parse(cached));
+            return Response.json({ summary: cached });
         }
 
         const nhtsaUrl =
@@ -134,7 +145,7 @@ export async function getCarData(url: URL, env: Env): Promise<Response> {
 
         await env.SERVER_CACHE.put(`${car_brand}_${car_model}_${car_year}`, JSON.stringify(AIResponse));
 
-        return Response.json(AIResponse);
+        return Response.json({ summary: AIResponse });
     } catch (error) {
         console.error("Error fetching data from NHTSA API:", error);
         return Response.json({ error: "Error fetching data" }, { status: 500 });
