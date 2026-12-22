@@ -5,4 +5,15 @@
 	"observability": {
 		"enabled": true,
 	},
+
+	"ai": {
+		"binding": "AI"
+	},
+
+	"kv_namespaces": [
+		{
+			"binding": "SERVER_CACHE",
+			"id": "91071d33dd1c4c5c9d0db5c116125837"
+		}
+	]
 }

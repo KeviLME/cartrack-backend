@@ -10,14 +10,14 @@
  *
  * Learn more at https://developers.cloudflare.com/workers/
  */
-
+import { getCarData } from "./get_car_data";
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
 		const url = new URL(request.url);
 
 		if (url.pathname === "/get_car_data") {
-			return getCarData(url);
+			return getCarData(url, env);
 		}
 
 		return Response.json({ error: "Not found" }, { status: 404 });
