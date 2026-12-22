@@ -1,4 +1,8 @@
 
+import type {APIResultStruct, APIResponse} from "./types/gov_api";
+
+
+
 type AIChatResult = {
     response?: string;
     choices?: Array<{
@@ -8,34 +12,7 @@ type AIChatResult = {
     }>;
 };
 
-type APIProduct = {
-    type: string;
-    productionYear: string;
-    productionMake: string;
-    productionModel: string;
-    manufacturer: string;
-}
 
-type APIResultStruct = {
-    odiNumber: number;
-    manufacturer: string;
-    crash: boolean;
-    fire: boolean;
-    numberOfInjuries: number;
-    numberOfDeaths: number;
-    dateOfIncident: string;
-    dateComplaintFiled: string;
-    vin: string;
-    components: string;
-    summary: string;
-    products: APIProduct[];
-}
-
-type APIResponse = {
-    count: number;
-    message: string;
-    results: APIResultStruct[];
-}
 
 
 
@@ -119,7 +96,7 @@ export async function getCarData(url: URL, env: Env): Promise<Response> {
     try {
 
 
-        const cached = await env.SERVER_CACHE.get(`${car_brand}_${car_model}_${car_year}`);
+        const cached = await env.SERVER_CACHE.get(`${car_brand}_${car_model}_${car_year}_AI`);
 
         if (cached) {
             return Response.json({ summary: cached });
@@ -143,7 +120,7 @@ export async function getCarData(url: URL, env: Env): Promise<Response> {
 
         const AIResponse = await getAISummery(data.results, env);
 
-        await env.SERVER_CACHE.put(`${car_brand}_${car_model}_${car_year}`, JSON.stringify(AIResponse));
+        await env.SERVER_CACHE.put(`${car_brand}_${car_model}_${car_year}_AI`, JSON.stringify(AIResponse));
 
         return Response.json({ summary: AIResponse });
     } catch (error) {
