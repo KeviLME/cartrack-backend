@@ -13,18 +13,37 @@
 import { getCarData } from "./get_car_ai";
 import { getCarInfo } from "./get_car_info";
 
+const corsHeaders = {
+    "Access-Control-Allow-Origin": "http://localhost:5173",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+};
+
 export default {
-	async fetch(request, env, ctx): Promise<Response> {
-		const url = new URL(request.url);
+    async fetch(request, env, ctx): Promise<Response> {
+        if (request.method === "OPTIONS") {
+            return new Response(null, { status: 204, headers: corsHeaders });
+        }
 
-		if (url.pathname === "/get_car_ai_summary") {
-			return getCarData(url, env);
-		}
+        const url = new URL(request.url);
+        let response: Response;
 
-		if (url.pathname === "/get_car_info") {
-			return getCarInfo(url, env)
-		}
+        if (url.pathname === "/get_car_ai_summary") {
+            response = await getCarData(url, env);
+        } else if (url.pathname === "/get_car_info") {
+            response = await getCarInfo(url, env);
+        } else {
+            response = Response.json({ error: "Not found" }, { status: 404 });
+        }
 
-		return Response.json({ error: "Not found" }, { status: 404 });
-	},
+        const headers = new Headers(response.headers);
+        for (const [name, value] of Object.entries(corsHeaders)) {
+            headers.set(name, value);
+        }
+
+        return new Response(response.body, {
+            status: response.status,
+            headers,
+        });
+    },
 } satisfies ExportedHandler<Env>;
